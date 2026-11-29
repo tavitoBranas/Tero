@@ -2,6 +2,12 @@ name: Infraestructura
 
 on:
   workflow_call:
+    secrets:
+      NOTIFICATION_EMAIL:
+        required: true
+
+env:
+  TF_VAR_notification_email: ${{ secrets.NOTIFICATION_EMAIL }}
 
 jobs:
   # ──────────────────────────────────────────────

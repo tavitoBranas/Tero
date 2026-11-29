@@ -27,3 +27,6 @@ override.tf.json
 .DS_Store
 Thumbs.db
 .vscode/*.log
+
+# Archivos generados por el modulo Lambda
+terraform/modules/lambda/lambda_function.zip
