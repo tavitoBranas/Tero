@@ -178,8 +178,24 @@ jobs:
           echo "UI: http://$ALB_HOST"
           echo "Admin: http://$ALB_HOST:8081"
 
-#### PRUEBAS FUNCIONALES
+  # ──────────────────────────────────────────────
+  # JOB 2: Pruebas funcionales
+  # ──────────────────────────────────────────────
 
+      - name: Instalacion de Newman
+        run: npm install -g newman@6.2.1 --ignore-scripts
+
+      - name: Ejecucion de pruebas funcionales TEST
+        shell: bash
+        env:
+          ALB_HOST: ${{ steps.alb.outputs.hostname }}
+        run: |
+          newman run tests/tero.postman_collection.json \
+            --env-var "base_url=http://$ALB_HOST"
+
+  # ──────────────────────────────────────────────
+  # JOB 3: Publicacion de la version validada TEST
+  # ──────────────────────────────────────────────            
 
       - name: Registrar revision validada en TEST
         shell: bash
