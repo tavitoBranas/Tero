@@ -365,3 +365,32 @@ jobs:
 
           echo "UI: http://$ALB_HOST"
           echo "Admin: http://$ALB_HOST:8081"
+
+  # ──────────────────────────────────────────────
+  # JOB 4: Serverless
+  # ──────────────────────────────────────────────
+
+      # Notificacion Serverless de despliegue exitoso
+      - name: Notify PROD deployment
+        if: success()
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          aws lambda invoke \
+            --function-name tero-deploy-notification \
+            --region us-east-1 \
+            --cli-binary-format raw-in-base64-out \
+            --payload "{
+              \"project\": \"Tero\",
+              \"environment\": \"PROD\",
+              \"status\": \"SUCCESS\",
+              \"commit\": \"$COMMIT_SHA\",
+              \"branch\": \"$BRANCH_NAME\"
+            }" \
+            --query 'FunctionError' \
+            --output text \
+            /tmp/lambda-response.json > /tmp/lambda-error.txt
+
+          cat /tmp/lambda-response.json
+          test "$(cat /tmp/lambda-error.txt)" = "None"

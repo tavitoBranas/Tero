@@ -17,6 +17,11 @@ terraform {
       version = "= 2.38.0"
     }
 
+    archive = {
+      source  = "hashicorp/archive"
+      version = "2.7.1"
+    }
+
   }
 
   backend "s3" {
@@ -167,4 +172,13 @@ module "namespaces" {
   ]
 
   depends_on = [module.eks]
+}
+
+# Modulo Serverless - Notificaciones de despliegue
+module "lambda" {
+  source = "./modules/lambda"
+
+  project_name       = "tero"
+  lab_role_arn       = data.aws_iam_role.labrole.arn
+  notification_email = var.notification_email
 }

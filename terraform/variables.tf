@@ -18,3 +18,9 @@ variable "node_max_size" {
   description = "Cantidad maxima de nodos"
   type        = number
 }
+
+variable "notification_email" {
+  description = "Correo electronico para las notificaciones de despliegue"
+  type        = string
+  sensitive   = true
+}
