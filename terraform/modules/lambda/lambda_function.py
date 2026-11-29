@@ -1,8 +1,15 @@
 import os
 import boto3
+from botocore.config import Config
 
-sns = boto3.client("sns")
-
+sns = boto3.client(
+    "sns",
+    config=Config(
+        connect_timeout=2,
+        read_timeout=3,
+        retries={"total_max_attempts": 1}
+    )
+)
 
 def lambda_handler(event, context):
 

@@ -1,6 +1,7 @@
 # 1. SNS Topic
 resource "aws_sns_topic" "deployment" {
-  name = "${var.project_name}-deployment-notifications"
+  name              = "${var.project_name}-deployment-notifications"
+  kms_master_key_id = "alias/aws/sns"
 }
 
 # 2. Suscripcion por correo electronico
