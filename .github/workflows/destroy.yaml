@@ -95,6 +95,14 @@ jobs:
           echo "::error::No se eliminaron todos los ALB de Tero"
           exit 1
 
+      - name: Delete Observability Stack
+        shell: bash
+        run: |
+          kubectl delete -k ../k8s/observability \
+            --ignore-not-found=true \
+            --wait=true \
+            --timeout=300s
+            
       - name: Destroy Kubernetes components
         shell: bash
         run: |
