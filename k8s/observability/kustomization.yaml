@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - manifests/alertmanager.yaml
+  - manifests/alloy.yaml
+  - manifests/grafana.yaml
+  - manifests/kube-state-metrics.yaml
+  - manifests/loki.yaml
+  - manifests/node-exporter.yaml
+  - manifests/prometheus.yaml
+
+configMapGenerator:
+  - name: grafana-dashboards
+    namespace: observability
+    files:
+      - dashboards/observability-stack.json
+      - dashboards/tero-app.json
+    options:
+      disableNameSuffixHash: true
+
+  - name: prometheus-rules
+    namespace: observability
+    files:
+      - rules/alerts.yml
+
+  - name: alertmanager-config
+    namespace: observability
+    files:
+      - alertmanager/alertmanager.yml

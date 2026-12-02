@@ -1,0 +1,88 @@
+name: Tero Observability
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  PROJECT: tero
+  CLUSTER_NAME: tero-eks
+
+jobs:
+
+  # ──────────────────────────────────────────────
+  # JOB 1: Validacion de observabilidad
+  # ──────────────────────────────────────────────
+
+  validate:
+    name: Validate Observability
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Validacion de reglas de Prometheus
+        run: |
+          docker run --rm \
+            -v "$PWD/k8s/observability/rules:/r" \
+            -w /r \
+            --entrypoint promtool \
+            prom/prometheus:v2.53.0 \
+            check rules alerts.yml
+
+      - name: Pruebas unitarias de alertas
+        run: |
+          docker run --rm \
+            -v "$PWD/k8s/observability/rules:/r" \
+            -w /r \
+            --entrypoint promtool \
+            prom/prometheus:v2.53.0 \
+            test rules alerts.test.yml
+
+      - name: Validacion de Alertmanager
+        run: |
+          docker run --rm \
+            -v "$PWD/k8s/observability/alertmanager:/a" \
+            --entrypoint amtool \
+            prom/alertmanager:v0.27.0 \
+            check-config /a/alertmanager.yml
+
+      - name: Validacion de Kustomize
+        run: |
+          kubectl kustomize k8s/observability > /dev/null
+
+  # ──────────────────────────────────────────────
+  # JOB 2: Despliegue de observabilidad
+  # ──────────────────────────────────────────────
+
+  deploy:
+    name: Deploy Observability
+    runs-on: ubuntu-latest
+    needs: validate
+
+    environment: prod
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Configuracion de credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@4fc4975a852c8cd99761e2de1f4ba73402e44dd9
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy Observability
+        env:
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        run: bash scripts/deploy-observability.sh

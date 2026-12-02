@@ -1,0 +1,66 @@
+# Tests unitarios de las reglas de alertas de Tero
+
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+
+  # Contenedor con reinicios frecuentes
+  - interval: 1m
+    input_series:
+      - series: 'kube_pod_container_status_restarts_total{namespace="prod",pod="catalog-test",container="catalog"}'
+        values: '0+1x15'
+
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PodCrashLooping
+        exp_alerts:
+          - exp_labels:
+              namespace: prod
+              pod: catalog-test
+              container: catalog
+              severity: warning
+            exp_annotations:
+              summary: "prod/catalog-test se reinicia en loop"
+              description: "Contenedor catalog: 15 reinicios en 15 min."
+
+  # Pod que permanece sin estar Ready
+  - interval: 1m
+    input_series:
+      - series: 'kube_pod_status_ready{namespace="prod",pod="catalog-test",condition="false"}'
+        values: '1x10'
+
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: PodNotReady
+        exp_alerts: []
+
+      - eval_time: 6m
+        alertname: PodNotReady
+        exp_alerts:
+          - exp_labels:
+              namespace: prod
+              pod: catalog-test
+              severity: warning
+            exp_annotations:
+              summary: "prod/catalog-test no está Ready hace 5 minutos"
+
+  # Pod en condiciones normales
+  - interval: 1m
+    input_series:
+      - series: 'kube_pod_container_status_restarts_total{namespace="prod",pod="catalog-test",container="catalog"}'
+        values: '0x15'
+
+      - series: 'kube_pod_status_ready{namespace="prod",pod="catalog-test",condition="false"}'
+        values: '0x15'
+
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PodCrashLooping
+        exp_alerts: []
+
+      - eval_time: 15m
+        alertname: PodNotReady
+        exp_alerts: []
