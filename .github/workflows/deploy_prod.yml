@@ -394,3 +394,13 @@ jobs:
 
           cat /tmp/lambda-response.json
           test "$(cat /tmp/lambda-error.txt)" = "None"
+
+  # ──────────────────────────────────────────────
+  # JOB 5: Tero - Observabilidad
+  # ──────────────────────────────────────────────
+
+  observability:
+    name: Observability PROD
+    needs: deploy-prod
+    uses: ./.github/workflows/observability.yml
+    secrets: inherit

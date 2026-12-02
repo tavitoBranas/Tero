@@ -168,7 +168,8 @@ module "namespaces" {
   namespaces = [
     "dev",
     "test",
-    "prod"
+    "prod",
+    "observability"
   ]
 
   depends_on = [module.eks]

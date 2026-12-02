@@ -30,3 +30,6 @@ Thumbs.db
 
 # Archivos generados por el modulo Lambda
 terraform/modules/lambda/lambda_function.zip
+
+#observabilidad
+*:Zone.Identifier

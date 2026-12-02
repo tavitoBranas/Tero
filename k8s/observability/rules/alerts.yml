@@ -1,0 +1,20 @@
+# Reglas de Prometheus para Tero PROD
+
+groups:
+  - name: tero-platform
+    rules:
+      - alert: PodCrashLooping
+        expr: increase(kube_pod_container_status_restarts_total{namespace="prod"}[15m]) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} se reinicia en loop"
+          description: "Contenedor {{ $labels.container }}: {{ $value | humanize }} reinicios en 15 min."
+
+      - alert: PodNotReady
+        expr: sum by (namespace, pod) (kube_pod_status_ready{namespace="prod",condition="false"}) == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} no está Ready hace 5 minutos"
