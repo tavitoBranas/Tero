@@ -9,4 +9,9 @@ resource "kubernetes_namespace_v1" "tero" {
       environment = each.value
     }
   }
+
+  timeouts {
+    delete = "15m"
+  }
+
 }

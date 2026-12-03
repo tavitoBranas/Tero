@@ -371,7 +371,7 @@ jobs:
   # ──────────────────────────────────────────────
 
       # Notificacion Serverless de despliegue exitoso
-      - name: Notify PROD deployment
+      - name: Notificacion del deployment
         if: success()
         env:
           COMMIT_SHA: ${{ github.sha }}
